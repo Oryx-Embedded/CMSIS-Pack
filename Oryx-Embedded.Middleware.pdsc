@@ -10,6 +10,40 @@
   
   <!-- Releases section -->
   <releases>
+    <release version="2.6.8" date="2026-11-27">
+      - Fixed vulnerability in IPv6 nested fragment reassembly
+      - Fixed out-of-bounds read when parsing NDP Redirect options (ndpProcessRedirect function)
+      - Fixed off-by-one write in CoAP client and server
+      - Fixed potential out-of-bounds read when parsing MQTT-SN headers (mqttSnParseHeader function)
+      - Added support for Rapid Commit in DHCP server (RFC 4039)
+      - Improved parsing of DHCPACK messages in DHCP client (T2 is now clamped to the lease time, and T1 to T2)
+      - IPv6 atomic fragments are now processed in isolation (RFC 6946)
+      - Fixed bug in tcpKillOldestConnection() function (a socket is now recycled only if the application no longer owns it)
+      - Fixed TCP state machine (a zero window advertised during the handshake did not arm the persist timer)
+      - Improved robustness of DNS and SNTP clients (responses from an unexpected address or port are now ignored)
+      - FTP server now checks that the PORT/EPRT data address matches the client IP address of the control connection
+      - Added support for file transfers larger than 32 MB in TFTP server
+      - Fixed buffer over-read in modbusServerProcessReadWriteMultipleRegsReq() function (Modbus/TCP server)
+      - Fixed bug in modbusServerProcessWriteMultipleCoilsReq() function (Quantity of Outputs is now limited to 1968)
+      - Added experimental support for post-quantum hybrid key exchange methods MLKEM512X25519 and SecP256r1MLKEM512 (CycloneSSL)
+      - Added experimental support for AEGIS-based TLS 1.3 cipher suites (TLS_AEGIS_128L_SHA256 and TLS_AEGIS_256_SHA512)
+      - Added support for "umac-64@openssh.com", "umac-64-etm@openssh.com", "umac-128@openssh.com" and "umac-128-etm@openssh.com" MAC algorithms (CycloneSSH)
+      - Added pre-authentication time limit. Connections that are not authenticated within the conffigured timeout are closed (CycloneSSH)
+      - Added a per-connection limit on channels to prevent a single authenticated client from exhausting the shared channel pool
+      - Added a per-session limit on file system objects (SFTP server)
+      - Added support for EAP-MD5-Challenge and EAP-MSCHAPv2 authentication on the initiator side (CycloneIPSEC)
+      - Added support for subtree matching when searching the PAD for a given ID (CycloneIPSEC)
+      - Trailing bytes inside Proposal substructures are now rejected (CycloneIPSEC)
+      - Added support for childless IKEv2 initiation (RFC 6023)
+      - Added support for EAP-MSCHAPv2 authentication method to supplicant (CycloneEAP)
+      - Fixed duplicate detection of RADIUS identifiers in authenticator (CycloneEAP)
+      - Fixed vulnerability in ASN.1 module (1-byte out-of-bounds read in asn1ReadTag)
+      - Added AEGIS-128L and AEGIS-256 AEAD implementations (RFC 10032)
+      - Added Salsa20 stream cipher implementation
+      - Fixed tlsPrf() and tls12Prf() functions when CRYPTO_STATIC_MEM_SUPPORT is enabled
+      - Fixed signed shift overflow in curve25519Export() and curve448Export() functions
+      - Fixed potential out-of-bounds write in x509ParseIpv6Addr() function
+    </release>
     <release version="2.6.6" date="2026-09-29">
       - Fixed vulnerability in IPv6 layer (out-of-bounds read when parsing of IPv6 extension headers)
       - Modified the SCP server implementation to return the exit status of the SCP command
@@ -23,7 +57,8 @@
       - Added ANSI X9.63 key derivation function
       - Added application-specific derivation functions (TLS KDF, SSH KDF and IKEv2 KDF)
       - Added hardware-assisted RSA key pair generation for i.MX RT1160 and i.MX RT1170 series
-      - Fixed 2 vulnerabilities in PKCS#7. Credits to Yannick Moy (AdaCore)
+      - Fixed vulnerability in PKCS#7 (signature verification)
+      - Fixed vulnerability in PKCS#7 (non-constant time CBC padding verification)
       - Added support for RSASSA-PSS and ECDSA signatures with SHAKE128 and SHAKE256 in X.509 certificates (RFC 8692)
       - Modified Ascon-AEAD128 implementation to allow in-place decryption
       - Modified XTS implementation to allow in-place encryption and decryption
@@ -178,7 +213,7 @@
       - Added support for Encrypt-Then-MAC extension as per RFC 7366 (CycloneSSL)
       - Added support for Brainpool elliptic curves with TLS 1.3 as per RFC 8734 (CycloneSSL)
       - Added support for TLS 1.3 cipher suites TLS_SM4_GCM_SM3 and TLS_SM4_CCM_SM3 as per RFC 8998 (CycloneSSL) 
-      - Added support for OpenSSH strict key exchange extension (mitigation for CVE-2023-48795 vulnerability). Credits to Ruhr University Bochum
+      - Added support for OpenSSH strict key exchange extension (mitigation for CVE-2023-48795 vulnerability)
       - Added ZUC stream cipher implementation
       - Added support for SM2 signature algorithm
       - Support for Renesas RA8D1 / RA8M1 hardware cryptographic accelerator (RSIP7 peripheral)
@@ -557,86 +592,6 @@
       <accept Dcore="Cortex-M3"/>
       <accept Dcore="Cortex-M4"/>
       <accept Dcore="Cortex-M7"/>
-    </condition>
-    
-    <condition id="SAM4E">
-      <description>SAM4E device</description>
-      <accept Dfamily="SAM4E"/>
-      <accept Dfamily="SAM4E Series"/>
-    </condition>
-    
-    <condition id="SAM4S">
-      <description>SAM4S device</description>
-      <accept Dfamily="SAM4S"/>
-      <accept Dfamily="SAM4S Series"/>
-    </condition>
-    
-    <condition id="SAMD21">
-      <description>SAMD21 device</description>
-      <accept Dfamily="SAMD21"/>
-      <accept Dfamily="SAMD21 Series"/>
-    </condition>
-    
-    <condition id="SAMG55">
-      <description>SAMG55 device</description>
-      <accept Dfamily="SAMG55"/>
-      <accept Dfamily="SAMG55 Series"/>
-    </condition>
-    
-    <condition id="SAME54">
-      <description>SAME54 device</description>
-      <accept Dfamily="SAME54"/>
-      <accept Dfamily="SAME54 Series"/>
-    </condition>
-    
-    <condition id="SAME70">
-      <description>SAME70 device</description>
-      <accept Dfamily="SAME70"/>
-      <accept Dfamily="SAME70 Series"/>
-    </condition>
-    
-    <condition id="SAMV71">
-      <description>SAMV71 device</description>
-      <accept Dfamily="SAMV70"/>
-      <accept Dfamily="SAMV70 Series"/>
-      <accept Dfamily="SAMV71"/>
-      <accept Dfamily="SAMV71 Series"/>
-    </condition>
-    
-    <condition id="STM32F1">
-      <description>STM32F1 device</description>
-      <accept Dfamily="STM32F1"/>
-      <accept Dfamily="STM32F1 Series"/>
-    </condition>
-    
-    <condition id="STM32F2">
-      <description>STM32F2 device</description>
-      <accept Dfamily="STM32F2"/>
-      <accept Dfamily="STM32F2 Series"/>
-    </condition>
-    
-    <condition id="STM32F4">
-      <description>STM32F4 device</description>
-      <accept Dfamily="STM32F4"/>
-      <accept Dfamily="STM32F4 Series"/>
-    </condition>
-    
-    <condition id="STM32F7">
-      <description>STM32F7 device</description>
-      <accept Dfamily="STM32F7"/>
-      <accept Dfamily="STM32F7 Series"/>
-    </condition>
-    
-    <condition id="STM32H7">
-      <description>STM32H7 device</description>
-      <accept Dfamily="STM32H7"/>
-      <accept Dfamily="STM32H7 Series"/>
-    </condition>
-    
-    <condition id="STM32L4">
-      <description>STM32L4 device</description>
-      <accept Dfamily="STM32L4"/>
-      <accept Dfamily="STM32L4 Series"/>
     </condition>
     
     <condition id="ARMCC">
@@ -1346,6 +1301,16 @@
       <require Cclass="CycloneSSL" Cgroup="Core"/>
       <require Cclass="CycloneCRYPTO" Cgroup="AEAD" Csub="GCM"/>
     </condition>
+    <condition id="CycloneSSL AEGIS-128L Dependencies">
+      <description>CycloneSSL AEGIS-128L Dependencies</description>
+      <require Cclass="CycloneSSL" Cgroup="Core"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="AEAD" Csub="AEGIS-128L"/>
+    </condition>
+    <condition id="CycloneSSL AEGIS-256 Dependencies">
+      <description>CycloneSSL AEGIS-256 Dependencies</description>
+      <require Cclass="CycloneSSL" Cgroup="Core"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="AEAD" Csub="AEGIS-256"/>
+    </condition>
     <condition id="CycloneSSL ChaCha20Poly1305 Dependencies">
       <description>CycloneSSL ChaCha20Poly1305 Dependencies</description>
       <require Cclass="CycloneSSL" Cgroup="Core"/>
@@ -1615,13 +1580,11 @@
       <description>CycloneSSH CBC Dependencies</description>
       <require Cclass="CycloneSSH" Cgroup="Core"/>
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher Modes" Csub="CBC"/>
-      <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="HMAC"/>
     </condition>
     <condition id="CycloneSSH CTR Dependencies">
       <description>CycloneSSH CTR Dependencies</description>
       <require Cclass="CycloneSSH" Cgroup="Core"/>
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher Modes" Csub="CTR"/>
-      <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="HMAC"/>
     </condition>
     <condition id="CycloneSSH GCM Dependencies">
       <description>CycloneSSH GCM Dependencies</description>
@@ -1638,7 +1601,6 @@
       <description>CycloneSSH RC4 Dependencies</description>
       <require Cclass="CycloneSSH" Cgroup="Core"/>
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="RC4"/>
-      <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="HMAC"/>
     </condition>
     <condition id="CycloneSSH CAST-128 Dependencies">
       <description>CycloneSSH CAST-128 Dependencies</description>
@@ -1684,6 +1646,17 @@
       <description>CycloneSSH SEED Dependencies</description>
       <require Cclass="CycloneSSH" Cgroup="Core"/>
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="SEED"/>
+    </condition>
+    <condition id="CycloneSSH HMAC Dependencies">
+      <description>CycloneSSH HMAC Dependencies</description>
+      <require Cclass="CycloneSSH" Cgroup="Core"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="HMAC"/>
+    </condition>
+    <condition id="CycloneSSH UMAC Dependencies">
+      <description>CycloneSSH UMAC Dependencies</description>
+      <require Cclass="CycloneSSH" Cgroup="Core"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="UMAC"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="AES"/>
     </condition>
     <condition id="CycloneSSH MD5 Dependencies">
       <description>CycloneSSH MD5 Dependencies</description>
@@ -1759,8 +1732,24 @@
       <require Cclass="CycloneCRYPTO" Cgroup="PKIX" Csub="PEM File Import"/>
     </condition>
     <condition id="CycloneIPSEC PSK Dependencies">
-      <description>CycloneIPSEC Diffie-Hellman Dependencies</description>
+      <description>CycloneIPSEC PSK Dependencies</description>
       <require Cclass="CycloneIPSEC" Cgroup="IKE"/>
+    </condition>
+    <condition id="CycloneIPSEC EAP Dependencies">
+      <description>CycloneIPSEC EAP Dependencies</description>
+      <require Cclass="CycloneIPSEC" Cgroup="IKE"/>
+    </condition>
+    <condition id="CycloneIPSEC MD5-Challenge Dependencies">
+      <description>CycloneIPSEC MD5-Challenge Dependencies</description>
+      <require Cclass="CycloneIPSEC" Cgroup="IKE"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="MD5"/>
+    </condition>
+    <condition id="CycloneIPSEC MS-CHAP-V2 Dependencies">
+      <description>CycloneIPSEC MS-CHAP-V2 Dependencies</description>
+      <require Cclass="CycloneIPSEC" Cgroup="IKE"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="MD4"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="SHA-1"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="DES"/>
     </condition>
     <condition id="CycloneIPSEC Diffie-Hellman Dependencies">
       <description>CycloneIPSEC Diffie-Hellman Dependencies</description>
@@ -1932,9 +1921,17 @@
       <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="MD5"/>
       <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="HMAC"/>
     </condition>
-    <condition id="CycloneEAP EAP-MD5 Dependencies">
-      <description>CycloneEAP EAP-MD5 Dependencies</description>
+    <condition id="CycloneEAP MD5-Challenge Dependencies">
+      <description>CycloneEAP MD5-Challenge Dependencies</description>
       <require Cclass="CycloneEAP" Cgroup="Supplicant"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="MD5"/>
+    </condition>
+    <condition id="CycloneEAP MS-CHAP-V2 Dependencies">
+      <description>CycloneEAP MS-CHAP-V2 Dependencies</description>
+      <require Cclass="CycloneEAP" Cgroup="Supplicant"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="MD4"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Hash" Csub="SHA-1"/>
+      <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="DES"/>
     </condition>
     <condition id="CycloneEAP EAP-TLS Dependencies">
       <description>CycloneEAP EAP-TLS Dependencies</description>
@@ -2071,8 +2068,16 @@
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher Modes" Csub="CTR"/>
       <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="CMAC"/>
     </condition>
-    <condition id="CycloneCRYPTO Chach20Poly1305 Dependencies">
-      <description>CycloneCRYPTO Chach20Poly1305 Dependencies</description>
+    <condition id="CycloneCRYPTO AEGIS-128L Dependencies">
+      <description>CycloneCRYPTO AEGIS-128L Dependencies</description>
+      <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="AES"/>
+    </condition>
+    <condition id="CycloneCRYPTO AEGIS-256 Dependencies">
+      <description>CycloneCRYPTO AEGIS-256 Dependencies</description>
+      <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="AES"/>
+    </condition>
+    <condition id="CycloneCRYPTO ChaCha20Poly1305 Dependencies">
+      <description>CycloneCRYPTO ChaCha20Poly1305 Dependencies</description>
       <require Cclass="CycloneCRYPTO" Cgroup="Cipher" Csub="ChaCha"/>
       <require Cclass="CycloneCRYPTO" Cgroup="MAC" Csub="Poly1305"/>
     </condition>
@@ -2262,11 +2267,13 @@
     <description Cclass="CycloneSSH" Cgroup="Cipher Modes">Block Cipher Modes</description>
     <description Cclass="CycloneSSH" Cgroup="AEAD">Authenticated Encryption with Associated Data</description>
     <description Cclass="CycloneSSH" Cgroup="Cipher">Encryption Algorithms</description>
+    <description Cclass="CycloneSSH" Cgroup="MAC">MAC Algorithms</description>
     <description Cclass="CycloneSSH" Cgroup="Hash">Hash Functions</description>
     <description Cclass="CycloneSSH" Cgroup="Elliptic Curves">Elliptic Curves</description>
     
     <description Cclass="CycloneIPSEC">IPsec Library</description>
     <description Cclass="CycloneIPSEC" Cgroup="Authentication">Authentication Methods</description>
+    <description Cclass="CycloneIPSEC" Cgroup="EAP Methods">EAP Methods</description>
     <description Cclass="CycloneIPSEC" Cgroup="Key Exchange">Key Exchange Algorithms</description>
     <description Cclass="CycloneIPSEC" Cgroup="Signature">Signature Algorithms</description>
     <description Cclass="CycloneIPSEC" Cgroup="Cipher Modes">Block Cipher Modes</description>
@@ -2313,7 +2320,7 @@
   <components>
     
     <!-- Common Files -->
-    <bundle Cbundle="CycloneCommon" Cclass="CycloneCommon" Cversion="2.6.6">
+    <bundle Cbundle="CycloneCommon" Cclass="CycloneCommon" Cversion="2.6.8">
       <description>Common Files</description>
       <doc></doc>
       
@@ -2536,7 +2543,7 @@
     </bundle>
     
     <!-- CycloneTCP -->
-    <bundle Cbundle="CycloneTCP" Cclass="CycloneTCP" Cversion="2.6.6">
+    <bundle Cbundle="CycloneTCP" Cclass="CycloneTCP" Cversion="2.6.8">
       <description>Dual IPv4/IPv6 Stack</description>
       <doc></doc>
       
@@ -6033,79 +6040,6 @@
           <file category="include" name="cyclone_tcp/"/>
           <file category="header" name="cyclone_tcp/drivers/wifi/wilc1000_driver.h"/>
           <file category="source" name="cyclone_tcp/drivers/wifi/wilc1000_driver.c"/>
-          
-          <file category="include" name="third_party/microchip/wilc1000/"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/bus_wrapper/include/nm_bus_wrapper.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/common/include/nm_common.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/include/m2m_periph.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/include/m2m_types.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/include/m2m_wifi.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/include/wifi_firmware_1000b.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/source/m2m_hif.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/source/nmasic.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/source/nmbus.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/source/nmdrv.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/driver/source/nmspi.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/drv_hash/crypto.h"/>
-          <file category="header" name="third_party/microchip/wilc1000/os/include/m2m_wifi_ex.h"/>
-          
-          <file category="source" name="third_party/microchip/wilc1000/common/source/nm_common.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/m2m_hif.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/m2m_periph.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/m2m_wifi.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/nmasic.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/nmbus.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/nmdrv.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/nmspi.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/driver/source/spi_flash.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/drv_hash/PMK.c"/>
-          <file category="source" name="third_party/microchip/wilc1000/os/source/m2m_wifi_ex.c"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_sam4e.h" condition="SAM4E"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_sam4e.c" condition="SAM4E"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_sam4e.c" condition="SAM4E"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_sam4s.h" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_sam4s.c" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_sam4s.c" condition="SAM4S"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_same54.h" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_same54.c" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_same54.c" condition="SAME54"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_same70.h" condition="SAME70"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_same70.c" condition="SAME70"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_same70.c" condition="SAME70"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_samv71.h" condition="SAMV71"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_samv71.c" condition="SAMV71"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_samv71.c" condition="SAMV71"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32f1xx.h" condition="STM32F1"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32f1xx.c" condition="STM32F1"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32f1xx.c" condition="STM32F1"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32f2xx.h" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32f2xx.c" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32f2xx.c" condition="STM32F2"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32f4xx.h" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32f4xx.c" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32f4xx.c" condition="STM32F4"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32f7xx.h" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32f7xx.c" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32f7xx.c" condition="STM32F7"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32h7xx.h" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32h7xx.c" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32h7xx.c" condition="STM32H7"/>
-          
-          <file category="header" name="third_party/microchip/wilc1000/bsp/include/nm_bsp_stm32l4xx.h" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/wilc1000/bsp/source/nm_bsp_stm32l4xx.c" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/wilc1000/bus_wrapper/source/nm_bus_wrapper_stm32l4xx.c" condition="STM32L4"/>
         </files>
       </component>
       
@@ -6115,84 +6049,6 @@
           <file category="include" name="cyclone_tcp/"/>
           <file category="header" name="cyclone_tcp/drivers/wifi/winc1500_driver.h"/>
           <file category="source" name="cyclone_tcp/drivers/wifi/winc1500_driver.c"/>
-          
-          <file category="include" name="third_party/microchip/winc1500/"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp.h"/>
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_internal.h"/>
-          <file category="header" name="third_party/microchip/winc1500/bus_wrapper/include/nm_bus_wrapper.h"/>
-          <file category="header" name="third_party/microchip/winc1500/common/include/nm_common.h"/>
-          <file category="header" name="third_party/microchip/winc1500/common/include/nm_debug.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_ate_mode.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_crypto.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_ota.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_periph.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_types.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/include/m2m_wifi.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/m2m_hif.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmasic.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmbus.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmi2c.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmdrv.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmspi.h"/>
-          <file category="header" name="third_party/microchip/winc1500/driver/source/nmuart.h"/>
-          <file category="header" name="third_party/microchip/winc1500/spi_flash/include/flexible_flash.h"/>
-          <file category="header" name="third_party/microchip/winc1500/spi_flash/include/spi_flash.h"/>
-          <file category="header" name="third_party/microchip/winc1500/spi_flash/include/spi_flash_map.h"/>
-          <file category="header" name="third_party/microchip/winc1500/os/include/m2m_wifi_ex.h"/>
-          
-          <file category="source" name="third_party/microchip/winc1500/common/source/nm_common.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_ate_mode.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_crypto.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_hif.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_ota.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_periph.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/m2m_wifi.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmasic.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmbus.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmdrv.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmi2c.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmspi.c"/>
-          <file category="source" name="third_party/microchip/winc1500/driver/source/nmuart.c"/>
-          <file category="source" name="third_party/microchip/winc1500/spi_flash/source/flexible_flash.c"/>
-          <file category="source" name="third_party/microchip/winc1500/spi_flash/source/spi_flash.c"/>
-          <file category="source" name="third_party/microchip/winc1500/os/source/m2m_wifi_ex.c"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_sam4s.h" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_sam4s.c" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_sam4s.c" condition="SAM4S"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_samd21.h" condition="SAMD21"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_samd21.c" condition="SAMD21"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_samd21.c" condition="SAMD21"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_same54.h" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_same54.c" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_same54.c" condition="SAME54"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_samg55.h" condition="SAMG55"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_samg55.c" condition="SAMG55"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_samg55.c" condition="SAMG55"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_stm32f2xx.h" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_stm32f2xx.c" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_stm32f2xx.c" condition="STM32F2"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_stm32f4xx.h" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_stm32f4xx.c" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_stm32f4xx.c" condition="STM32F4"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_stm32f7xx.h" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_stm32f7xx.c" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_stm32f7xx.c" condition="STM32F7"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_stm32h7xx.h" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_stm32h7xx.c" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_stm32h7xx.c" condition="STM32H7"/>
-          
-          <file category="header" name="third_party/microchip/winc1500/bsp/include/nm_bsp_stm32l4xx.h" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/winc1500/bsp/source/nm_bsp_stm32l4xx.c" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/winc1500/bus_wrapper/source/nm_bus_wrapper_stm32l4xx.c" condition="STM32L4"/>
         </files>
       </component>
       
@@ -6202,82 +6058,6 @@
           <file category="include" name="cyclone_tcp/"/>
           <file category="header" name="cyclone_tcp/drivers/wifi/winc3400_driver.h"/>
           <file category="source" name="cyclone_tcp/drivers/wifi/winc3400_driver.c"/>
-          
-          <file category="include" name="third_party/microchip/winc3400/"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp.h"/>
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_internal.h"/>
-          <file category="header" name="third_party/microchip/winc3400/bus_wrapper/include/nm_bus_wrapper.h"/>
-          <file category="header" name="third_party/microchip/winc3400/common/include/nm_common.h"/>
-          <file category="header" name="third_party/microchip/winc3400/common/include/nm_debug.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_ate_mode.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_crypto.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_ota.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_periph.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_types.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/include/m2m_wifi.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/m2m_hif.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmasic.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmbus.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmi2c.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmdrv.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmspi.h"/>
-          <file category="header" name="third_party/microchip/winc3400/driver/source/nmuart.h"/>
-          <file category="header" name="third_party/microchip/winc3400/spi_flash/include/spi_flash.h"/>
-          <file category="header" name="third_party/microchip/winc3400/spi_flash/include/spi_flash_map.h"/>
-          <file category="header" name="third_party/microchip/winc3400/os/include/m2m_wifi_ex.h"/>
-          
-          <file category="source" name="third_party/microchip/winc3400/common/source/nm_common.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_ate_mode.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_crypto.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_hif.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_ota.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_periph.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/m2m_wifi.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmasic.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmbus.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmdrv.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmi2c.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmspi.c"/>
-          <file category="source" name="third_party/microchip/winc3400/driver/source/nmuart.c"/>
-          <file category="source" name="third_party/microchip/winc3400/spi_flash/source/spi_flash.c"/>
-          <file category="source" name="third_party/microchip/winc3400/os/source/m2m_wifi_ex.c"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_sam4s.h" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_sam4s.c" condition="SAM4S"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_sam4s.c" condition="SAM4S"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_samd21.h" condition="SAMD21"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_samd21.c" condition="SAMD21"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_samd21.c" condition="SAMD21"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_same54.h" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_same54.c" condition="SAME54"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_same54.c" condition="SAME54"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_samg55.h" condition="SAMG55"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_samg55.c" condition="SAMG55"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_samg55.c" condition="SAMG55"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_stm32f2xx.h" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_stm32f2xx.c" condition="STM32F2"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_stm32f2xx.c" condition="STM32F2"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_stm32f4xx.h" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_stm32f4xx.c" condition="STM32F4"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_stm32f4xx.c" condition="STM32F4"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_stm32f7xx.h" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_stm32f7xx.c" condition="STM32F7"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_stm32f7xx.c" condition="STM32F7"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_stm32h7xx.h" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_stm32h7xx.c" condition="STM32H7"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_stm32h7xx.c" condition="STM32H7"/>
-          
-          <file category="header" name="third_party/microchip/winc3400/bsp/include/nm_bsp_stm32l4xx.h" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/winc3400/bsp/source/nm_bsp_stm32l4xx.c" condition="STM32L4"/>
-          <file category="source" name="third_party/microchip/winc3400/bus_wrapper/source/nm_bus_wrapper_stm32l4xx.c" condition="STM32L4"/>
         </files>
       </component>
       
@@ -6310,7 +6090,7 @@
     </bundle>
     
     <!-- CycloneSSL -->
-    <bundle Cbundle="CycloneSSL" Cclass="CycloneSSL" Cversion="2.6.6">
+    <bundle Cbundle="CycloneSSL" Cclass="CycloneSSL" Cversion="2.6.8">
       <description>TLS/DTLS Library</description>
       <doc></doc>
       
@@ -6740,6 +6520,24 @@
         </files>
       </component>
       
+      <component Cgroup="AEAD" Csub="AEGIS-128L" condition="CycloneSSL AEGIS-128L Dependencies">
+        <description>AEGIS-128L AEAD</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_SSL_AEGIS128L
+        </RTE_Components_h>
+        <files>
+        </files>
+      </component>
+      
+      <component Cgroup="AEAD" Csub="AEGIS-256" condition="CycloneSSL AEGIS-256 Dependencies">
+        <description>AEGIS-256 AEAD</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_SSL_AEGIS256
+        </RTE_Components_h>
+        <files>
+        </files>
+      </component>
+      
       <component Cgroup="AEAD" Csub="ChaCha20Poly1305" condition="CycloneSSL ChaCha20Poly1305 Dependencies">
         <description>ChaCha20Poly1305 AEAD</description>
         <RTE_Components_h>
@@ -7085,7 +6883,7 @@
     </bundle>
     
     <!-- CycloneSSH -->
-    <bundle Cbundle="CycloneSSH" Cclass="CycloneSSH" Cversion="2.6.6">
+    <bundle Cbundle="CycloneSSH" Cclass="CycloneSSH" Cversion="2.6.8">
       <description>SSH Library</description>
       <doc></doc>
       
@@ -7166,7 +6964,7 @@
           <file category="source" name="cyclone_ssh/ssh/ssh_sign_misc.c"/>
           <file category="source" name="cyclone_ssh/ssh/ssh_misc.c"/>
           
-          <file category="header" name="config/ssh_config.h" attr="config" version="2.6.0"/>
+          <file category="header" name="config/ssh_config.h" attr="config" version="2.6.8"/>
         </files>
       </component>
       
@@ -7563,6 +7361,33 @@
         </files>
       </component>
       
+      <component Cgroup="MAC" Csub="HMAC" condition="CycloneSSH HMAC Dependencies">
+        <description>HMAC Message Authentication Code</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_SSH_HMAC
+        </RTE_Components_h>
+        <files>
+        </files>
+      </component>
+      
+      <component Cgroup="MAC" Csub="UMAC-64" condition="CycloneSSH UMAC Dependencies">
+        <description>UMAC-64 Message Authentication Code</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_SSH_UMAC64
+        </RTE_Components_h>
+        <files>
+        </files>
+      </component>
+      
+      <component Cgroup="MAC" Csub="UMAC-128" condition="CycloneSSH UMAC Dependencies">
+        <description>UMAC-128 Message Authentication Code</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_SSH_UMAC128
+        </RTE_Components_h>
+        <files>
+        </files>
+      </component>
+      
       <component Cgroup="Hash" Csub="MD5" condition="CycloneSSH MD5 Dependencies">
         <description>MD5 Hash Function (insecure)</description>
         <RTE_Components_h>
@@ -7664,7 +7489,7 @@
     </bundle>
     
     <!-- CycloneIPSEC -->
-    <bundle Cbundle="CycloneIPSEC" Cclass="CycloneIPSEC" Cversion="2.6.6">
+    <bundle Cbundle="CycloneIPSEC" Cclass="CycloneIPSEC" Cversion="2.6.8">
       <description>IPsec / IKEv2 Library</description>
       <doc></doc>
       
@@ -7802,6 +7627,46 @@
           #define RTE_CYCLONE_IPSEC_PSK_AUTH
         </RTE_Components_h>
         <files>
+        </files>
+      </component>
+      
+      <component Cgroup="Authentication" Csub="EAP" condition="CycloneIPSEC EAP Dependencies">
+        <description>EAP Authentication</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_IPSEC_EAP_AUTH
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_ipsec/"/>
+          
+          <file category="header" name="cyclone_ipsec/ike/ike_eap.h"/>
+          <file category="header" name="cyclone_ipsec/ike/ike_eap_debug.h"/>
+          
+          <file category="source" name="cyclone_ipsec/ike/ike_eap.c"/>
+          <file category="source" name="cyclone_ipsec/ike/ike_eap_debug.c"/>
+        </files>
+      </component>
+      
+      <component Cgroup="EAP Methods" Csub="MD5-Challenge" condition="CycloneIPSEC MD5-Challenge Dependencies">
+        <description>MD5-Challenge Authentication Method</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_IPSEC_EAP_MD5
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_ipsec/"/>
+          <file category="header" name="cyclone_ipsec/ike/ike_eap_md5.h"/>
+          <file category="source" name="cyclone_ipsec/ike/ike_eap_md5.c"/>
+        </files>
+      </component>
+      
+      <component Cgroup="EAP Methods" Csub="MS-CHAP-V2" condition="CycloneIPSEC MS-CHAP-V2 Dependencies">
+        <description>MS-CHAP-V2 Authentication Method</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_IPSEC_EAP_MSCHAPV2
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_ipsec/"/>
+          <file category="header" name="cyclone_ipsec/ike/ike_eap_mschapv2.h"/>
+          <file category="source" name="cyclone_ipsec/ike/ike_eap_mschapv2.c"/>
         </files>
       </component>
       
@@ -8194,7 +8059,7 @@
     </bundle>
     
     <!-- CycloneEAP -->
-    <bundle Cbundle="CycloneEAP" Cclass="CycloneEAP" Cversion="2.6.6">
+    <bundle Cbundle="CycloneEAP" Cclass="CycloneEAP" Cversion="2.6.8">
       <description>802.1X / EAP Library</description>
       <doc></doc>
       
@@ -8279,7 +8144,7 @@
         </files>
       </component>
       
-      <component Cgroup="Methods" Csub="EAP-MD5" condition="CycloneEAP EAP-MD5 Dependencies">
+      <component Cgroup="Methods" Csub="MD5-Challenge" condition="CycloneEAP MD5-Challenge Dependencies">
         <description>MD5-Challenge Authentication Method</description>
         <RTE_Components_h>
           #define RTE_CYCLONE_EAP_MD5
@@ -8288,6 +8153,18 @@
           <file category="include" name="cyclone_eap/"/>
           <file category="header" name="cyclone_eap/eap/eap_md5.h"/>
           <file category="source" name="cyclone_eap/eap/eap_md5.c"/>
+        </files>
+      </component>
+      
+      <component Cgroup="Methods" Csub="MS-CHAP-V2" condition="CycloneEAP MS-CHAP-V2 Dependencies">
+        <description>MS-CHAP-V2 Authentication Method</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_EAP_MS_CHAP_V2
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_eap/"/>
+          <file category="header" name="cyclone_eap/eap/eap_mschapv2.h"/>
+          <file category="source" name="cyclone_eap/eap/eap_mschapv2.c"/>
         </files>
       </component>
       
@@ -8325,7 +8202,7 @@
     </bundle>
     
     <!-- CycloneSTP -->
-    <bundle Cbundle="CycloneSTP" Cclass="CycloneSTP" Cversion="2.6.6">
+    <bundle Cbundle="CycloneSTP" Cclass="CycloneSTP" Cversion="2.6.8">
       <description>Spanning Tree Protocol Library</description>
       <doc></doc>
       
@@ -8456,7 +8333,7 @@
     </bundle>
    
    <!-- CycloneACME -->
-    <bundle Cbundle="CycloneACME" Cclass="CycloneACME" Cversion="2.6.6">
+    <bundle Cbundle="CycloneACME" Cclass="CycloneACME" Cversion="2.6.8">
       <description>ACME Client Library</description>
       <doc></doc>
       
@@ -8538,7 +8415,7 @@
     </bundle>
    
    <!-- CycloneEST -->
-    <bundle Cbundle="CycloneEST" Cclass="CycloneEST" Cversion="2.6.6">
+    <bundle Cbundle="CycloneEST" Cclass="CycloneEST" Cversion="2.6.8">
       <description>EST Client Library</description>
       <doc></doc>
       
@@ -8579,7 +8456,7 @@
     </bundle>
    
    <!-- CycloneSCEP -->
-    <bundle Cbundle="CycloneSCEP" Cclass="CycloneSCEP" Cversion="2.6.6">
+    <bundle Cbundle="CycloneSCEP" Cclass="CycloneSCEP" Cversion="2.6.8">
       <description>SCEP Client Library</description>
       <doc></doc>
       
@@ -8624,7 +8501,7 @@
     </bundle>
     
     <!-- CycloneCRYPTO -->
-    <bundle Cbundle="CycloneCRYPTO" Cclass="CycloneCRYPTO" Cversion="2.6.6">
+    <bundle Cbundle="CycloneCRYPTO" Cclass="CycloneCRYPTO" Cversion="2.6.8">
       <description>Cryptographic Library</description>
       <doc></doc>
       
@@ -8635,7 +8512,9 @@
         </RTE_Components_h>
         <files>
           <file category="include" name="cyclone_crypto/"/>
+          
           <file category="header" name="cyclone_crypto/core/crypto.h"/>
+          <file category="header" name="cyclone_crypto/core/crypto_mem.h"/>
           <file category="header" name="cyclone_crypto/core/crypto_legacy.h"/>
           <file category="header" name="cyclone_crypto/hash/hash_algorithms.h"/>
           <file category="header" name="cyclone_crypto/cipher/cipher_algorithms.h"/>
@@ -8644,6 +8523,9 @@
           <file category="header" name="cyclone_crypto/mac/mac_algorithms.h"/>
           <file category="header" name="cyclone_crypto/pkc/key_exch_algorithms.h"/>
           <file category="header" name="cyclone_crypto/pkc/sign_algorithms.h"/>
+          
+          <file category="source" name="cyclone_crypto/core/crypto_mem.c"/>
+          
           <file category="header" name="config/crypto_config.h" attr="config" version="2.6.6"/>
         </files>
       </component>
@@ -9188,6 +9070,13 @@
         </files>
       </component>
       
+      <component Cgroup="MAC" Csub="UMAC" condition="CycloneCRYPTO Core Dependencies">
+        <description>UMAC Message Authentication Code</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_CRYPTO_UMAC
+        </RTE_Components_h>
+      </component>
+      
       <component Cgroup="MAC" Csub="XCBC-MAC" condition="CycloneCRYPTO Core Dependencies">
         <description>XCBC-MAC Message Authentication Code</description>
         <RTE_Components_h>
@@ -9632,6 +9521,30 @@
         </files>
       </component>
       
+      <component Cgroup="AEAD" Csub="AEGIS-128L" condition="CycloneCRYPTO AEGIS-128L Dependencies">
+        <description>AEGIS-128L Algorithm</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_CRYPTO_AEGIS128L
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_crypto/"/>
+          <file category="header" name="cyclone_crypto/aead/aegis128l.h"/>
+          <file category="source" name="cyclone_crypto/aead/aegis128l.c"/>
+        </files>
+      </component>
+      
+      <component Cgroup="AEAD" Csub="AEGIS-256" condition="CycloneCRYPTO AEGIS-128L Dependencies">
+        <description>AEGIS-256 Algorithm</description>
+        <RTE_Components_h>
+          #define RTE_CYCLONE_CRYPTO_AEGIS256
+        </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_crypto/"/>
+          <file category="header" name="cyclone_crypto/aead/aegis256.h"/>
+          <file category="source" name="cyclone_crypto/aead/aegis256.c"/>
+        </files>
+      </component>
+      
       <component Cgroup="AEAD" Csub="Ascon-AEAD128" condition="CycloneCRYPTO Core Dependencies">
         <description>Ascon-AEAD128 Algorithm</description>
         <RTE_Components_h>
@@ -9648,7 +9561,7 @@
         </files>
       </component>
       
-      <component Cgroup="AEAD" Csub="ChaCha20Poly1305" condition="CycloneCRYPTO Chach20Poly1305 Dependencies">
+      <component Cgroup="AEAD" Csub="ChaCha20Poly1305" condition="CycloneCRYPTO ChaCha20Poly1305 Dependencies">
         <description>ChaCha20Poly1305 Algorithm</description>
         <RTE_Components_h>
           #define RTE_CYCLONE_CRYPTO_CHACHA20_POLY1305
@@ -12795,44 +12708,6 @@
         <keyword>PPP</keyword>
         <keyword>HTTP</keyword>
         <keyword>Client</keyword>
-      </attributes>
-    </example>
-    
-    <!-- HTTP Server Demo (STM32F4-Discovery) -->
-    <example name="CycloneTCP WINC1500 HTTP Server Demo" doc="abstract.txt" folder="demo/stm32f4_discovery/winc1500_http_server_demo">
-      <description>Wi-Fi HTTP server demo (CycloneTCP and CMSIS-RTOS)</description>
-      <board name="STM32F4-Discovery" vendor="STMicroelectronics"/>
-      <project>
-        <environment name="uv" load="winc1500_http_server_demo.uvprojx"/>
-      </project>
-      <attributes>
-        <component Cclass="CMSIS" Cgroup="CORE"/>
-        <component Cclass="CMSIS" Cgroup="RTOS"/>
-        <component Cclass="CycloneTCP"/>
-        <category>Middleware</category>
-        <keyword>TCP/IP stack</keyword>
-        <keyword>TCP</keyword>
-        <keyword>HTTP</keyword>
-        <keyword>Server</keyword>
-      </attributes>
-    </example>
-    
-    <!-- HTTP Server Demo (STM32F4-Discovery) -->
-    <example name="CycloneTCP WILC1000 HTTP Server Demo" doc="abstract.txt" folder="demo/stm32f4_discovery/wilc1000_http_server_demo">
-      <description>Wi-Fi HTTP server demo (CycloneTCP and CMSIS-RTOS)</description>
-      <board name="STM32F4-Discovery" vendor="STMicroelectronics"/>
-      <project>
-        <environment name="uv" load="wilc1000_http_server_demo.uvprojx"/>
-      </project>
-      <attributes>
-        <component Cclass="CMSIS" Cgroup="CORE"/>
-        <component Cclass="CMSIS" Cgroup="RTOS"/>
-        <component Cclass="CycloneTCP"/>
-        <category>Middleware</category>
-        <keyword>TCP/IP stack</keyword>
-        <keyword>TCP</keyword>
-        <keyword>HTTP</keyword>
-        <keyword>Server</keyword>
       </attributes>
     </example>
     
