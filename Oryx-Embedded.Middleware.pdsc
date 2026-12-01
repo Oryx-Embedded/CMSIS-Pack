@@ -9075,6 +9075,11 @@
         <RTE_Components_h>
           #define RTE_CYCLONE_CRYPTO_UMAC
         </RTE_Components_h>
+        <files>
+          <file category="include" name="cyclone_crypto/"/>
+          <file category="header" name="cyclone_crypto/mac/umac.h"/>
+          <file category="source" name="cyclone_crypto/mac/umac.c"/>
+        </files>
       </component>
       
       <component Cgroup="MAC" Csub="XCBC-MAC" condition="CycloneCRYPTO Core Dependencies">
